@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """YouTube — check if yt-dlp is available with JS runtime."""
 
+import os
 import re
 import shutil
 
@@ -16,6 +17,13 @@ from .base import Channel
 
 _JS_RUNTIMES_SUPPORTED_FROM = (2025, 11, 12)
 _YTDLP_UPGRADE_COMMAND = 'python -m pip install -U "yt-dlp[default]"'
+
+
+def ytdlp_tls_args() -> list[str]:
+    """Honor explicitly configured system CA certificates, keeping TLS verification on."""
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return ["--compat-options", "no-certifi"]
+    return []
 
 
 def _parse_ytdlp_version(version: str):

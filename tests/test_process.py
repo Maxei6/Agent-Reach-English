@@ -86,3 +86,16 @@ def test_twitter_installer_forwards_proxy_env(monkeypatch):
 
     assert cli._install_twitter_deps() is True
     assert invocations[0][1]["env"]["HTTPS_PROXY"] == "http://system.example:8080"
+
+
+def test_windows_hidden_kwargs_does_not_detach(monkeypatch):
+    monkeypatch.setattr(process.sys, "platform", "win32")
+    flags = process.windows_hidden_kwargs()["creationflags"]
+    assert flags & 0x08000000  # CREATE_NO_WINDOW
+    assert flags & 0x00000200  # CREATE_NEW_PROCESS_GROUP
+    assert not flags & 0x00000008  # DETACHED_PROCESS
+
+
+def test_windows_hidden_kwargs_is_empty_on_posix(monkeypatch):
+    monkeypatch.setattr(process.sys, "platform", "linux")
+    assert process.windows_hidden_kwargs() == {}

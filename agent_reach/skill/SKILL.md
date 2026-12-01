@@ -52,8 +52,10 @@ Xueqiu, or Xiaoyuzhou integrations in this edition.
    normal web pages.
 6. Keep temporary files in `/tmp/`; persistent Agent Reach state belongs in
    `~/.agent-reach/`.
-7. If a dedicated first-party or already-installed skill is clearly better for
-   the requested service, prefer it instead of duplicating capability.
+7. If a mounted Agent Reach MCP exposes the requested supported read/search
+   capability and the right user session, use it directly instead of local CLI
+   setup or duplicate reference loading. Otherwise follow local Doctor routing.
+   Prefer a better first-party tool when available; never use excluded channels.
 
 ## Routing table
 

@@ -32,7 +32,9 @@ from urllib.parse import urlparse
 
 import requests
 
+from agent_reach.channels.youtube import ytdlp_tls_args
 from agent_reach.config import Config
+from agent_reach.utils.process import windows_hidden_kwargs
 
 # Whisper API limit is 25MB; leave headroom for multipart overhead.
 SIZE_LIMIT_BYTES = 24 * 1024 * 1024
@@ -110,6 +112,7 @@ def _probe_audio_duration(path: Path) -> float:
             encoding="utf-8",
             errors="replace",
             timeout=FFPROBE_TIMEOUT_SECONDS,
+            **windows_hidden_kwargs(),
         )
     except subprocess.TimeoutExpired:
         raise TranscribeError(
@@ -165,6 +168,7 @@ def _run(cmd: List[str], timeout: int = 600) -> None:
             encoding="utf-8",
             errors="replace",
             timeout=timeout,
+            **windows_hidden_kwargs(),
         )
     except subprocess.TimeoutExpired:
         raise TranscribeError(f"{cmd[0]} timed out after {timeout}s")
@@ -255,6 +259,7 @@ def download_audio(url: str, out_dir: Path) -> Path:
     _run(
         [
             "yt-dlp",
+            *ytdlp_tls_args(),
             "-x",
             "--audio-format",
             "m4a",

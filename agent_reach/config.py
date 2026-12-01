@@ -145,9 +145,13 @@ class Config:
             self.data = {}
             return
 
-        loaded = yaml.safe_load(payload) or {}
+        loaded = yaml.safe_load(payload)
+        if loaded is None:
+            loaded = {}
         if not isinstance(loaded, dict):
             raise ConfigError("config file top level must be an object")
+        if not all(isinstance(key, str) for key in loaded):
+            raise ConfigError("config file keys must be strings")
         self.data = loaded
 
     def save(self):
