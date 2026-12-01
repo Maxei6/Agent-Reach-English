@@ -41,7 +41,7 @@ Xueqiu, or Xiaoyuzhou integrations in this edition.
 
 ## Standing rules
 
-1. For Twitter/X, Reddit, Facebook, Instagram, or LinkedIn, run
+1. For local Twitter/X, Reddit, Facebook, Instagram, or LinkedIn routing, run
    `agent-reach doctor --json` before relying on a backend.
 2. Respect `active_backend` when Doctor provides one.
 3. Never print cookies, access tokens, session IDs, or secret values.

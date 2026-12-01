@@ -9,6 +9,7 @@ All notable changes to the English / International Edition are documented here.
 - Reject falsy non-mapping YAML configurations and non-string keys before they can be mistaken for empty settings.
 - Hide Windows consoles for noninteractive Doctor probes and transcription subprocesses without detaching them.
 - Respect explicitly configured CA trust stores in yt-dlp audio downloads while preserving certificate verification.
+- Restore the protected Ubuntu CI check names while keeping the additional macOS matrix job.
 - Prefer an already-mounted Agent Reach MCP for supported read/search actions when it covers the correct session.
 - Adapted upstream PRs #745, #898, #849 and #1021; reviewed changes through `8d9ecc1f` without importing the incompatible 1.6 browser runtime or excluded channels.
 
