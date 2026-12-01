@@ -652,6 +652,24 @@ class TestDownloadAudioSafety:
         max_size_index = captured["cmd"].index("--max-filesize")
         assert captured["cmd"][max_size_index + 1] == str(tr.MAX_SOURCE_BYTES)
 
+    @pytest.mark.parametrize("variable", ["SSL_CERT_FILE", "SSL_CERT_DIR"])
+    def test_download_honors_custom_ca_without_disabling_tls(self, monkeypatch, tmp_path, variable):
+        monkeypatch.setattr(tr, "_require", lambda binary: None)
+        monkeypatch.delenv("SSL_CERT_FILE", raising=False)
+        monkeypatch.delenv("SSL_CERT_DIR", raising=False)
+        monkeypatch.setenv(variable, "/custom/ca")
+        captured = []
+
+        def fake_run(cmd, timeout=600):
+            captured.extend(cmd)
+            (tmp_path / "source.m4a").write_bytes(b"audio")
+
+        monkeypatch.setattr(tr, "_run", fake_run)
+        tr.download_audio("https://example.com/watch?v=123", tmp_path)
+        index = captured.index("--compat-options")
+        assert captured[index + 1] == "no-certifi"
+        assert "--no-check-certificates" not in captured
+
     def test_preserves_bare_public_urls_supported_by_yt_dlp(self, monkeypatch, tmp_path):
         monkeypatch.setattr(tr, "_require", lambda binary: None)
         captured = {}

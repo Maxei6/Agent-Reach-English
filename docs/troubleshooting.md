@@ -74,6 +74,11 @@ node --version
 yt-dlp --version
 ```
 
+For TLS-inspecting proxies with a trusted organization CA, set `SSL_CERT_FILE`
+or `SSL_CERT_DIR` to the approved trust store. Built-in audio downloads honor
+these settings without disabling certificate verification. For direct yt-dlp
+commands, use `--compat-options no-certifi` when those variables are set.
+
 Then rerun Doctor.
 
 ## Exa is not configured

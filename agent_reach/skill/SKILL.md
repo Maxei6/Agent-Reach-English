@@ -41,7 +41,7 @@ Xueqiu, or Xiaoyuzhou integrations in this edition.
 
 ## Standing rules
 
-1. For Twitter/X, Reddit, Facebook, Instagram, or LinkedIn, run
+1. For local Twitter/X, Reddit, Facebook, Instagram, or LinkedIn routing, run
    `agent-reach doctor --json` before relying on a backend.
 2. Respect `active_backend` when Doctor provides one.
 3. Never print cookies, access tokens, session IDs, or secret values.
@@ -52,8 +52,10 @@ Xueqiu, or Xiaoyuzhou integrations in this edition.
    normal web pages.
 6. Keep temporary files in `/tmp/`; persistent Agent Reach state belongs in
    `~/.agent-reach/`.
-7. If a dedicated first-party or already-installed skill is clearly better for
-   the requested service, prefer it instead of duplicating capability.
+7. If a mounted Agent Reach MCP exposes the requested supported read/search
+   capability and the right user session, use it directly instead of local CLI
+   setup or duplicate reference loading. Otherwise follow local Doctor routing.
+   Prefer a better first-party tool when available; never use excluded channels.
 
 ## Routing table
 

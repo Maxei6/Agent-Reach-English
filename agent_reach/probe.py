@@ -18,7 +18,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Mapping, Optional, Sequence
 
-from agent_reach.utils.process import utf8_subprocess_env
+from agent_reach.utils.process import utf8_subprocess_env, windows_hidden_kwargs
 
 #: Exit codes shells use for "found but not executable" / "not found".
 _BROKEN_EXIT_CODES = (126, 127)
@@ -102,6 +102,7 @@ def _run_once(
             errors="replace",
             timeout=timeout,
             env=subprocess_env,
+            **windows_hidden_kwargs(),
         )
     except FileNotFoundError:
         # which() found it but exec failed: the shebang interpreter is gone

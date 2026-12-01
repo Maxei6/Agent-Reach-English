@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 import urllib.request
 from collections.abc import Mapping
+from typing import Any
 
 UTF8_ENV = {
     "PYTHONUTF8": "1",
@@ -47,3 +50,12 @@ def mcporter_utf8_env_args() -> list[str]:
     for key, value in UTF8_ENV.items():
         args.extend(["--env", f"{key}={value}"])
     return args
+
+
+def windows_hidden_kwargs() -> dict[str, Any]:
+    """Hide noninteractive child consoles on Windows without detaching them."""
+    if sys.platform == "win32":
+        no_window = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        new_group = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+        return {"creationflags": no_window | new_group}
+    return {}

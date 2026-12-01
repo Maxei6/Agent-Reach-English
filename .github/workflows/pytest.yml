@@ -6,6 +6,9 @@ on:
 
 jobs:
   test:
+    # Keep the Ubuntu check names required by the Protect main ruleset.
+    # The additional macOS check has a distinct name.
+    name: ${{ matrix.os == 'ubuntu-latest' && format('test ({0})', matrix.python-version) || format('test ({0}, {1})', matrix.os, matrix.python-version) }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
