@@ -10,7 +10,10 @@ curl -s "https://r.jina.ai/URL"
 
 If Jina returns an anti-bot/interstitial page instead of the target content,
 use a site-specific retained tool or a user-controlled browser path rather than
-pretending the page was read successfully.
+pretending the page was read successfully. Check Jina's response metadata
+for target HTTP 404/410 and do not summarize a missing page as valid content.
+Treat a Reddit network block page as a failed read; ask the user to open the
+page in their own browser rather than retrying the blocked route.
 
 ## RSS / Atom
 

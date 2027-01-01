@@ -118,7 +118,7 @@ class YouTubeChannel(Channel):
                 if missing_media_tools:
                     msg += (
                         "(audio transcription requires "
-                        + "、".join(missing_media_tools)
+                        + ", ".join(missing_media_tools)
                         + ")"
                     )
                 else:

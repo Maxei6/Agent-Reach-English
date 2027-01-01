@@ -1,15 +1,24 @@
 # -*- coding: utf-8 -*-
 """Web — any URL via Jina Reader. Always available."""
 
+import re
 import urllib.request
 
-from agent_reach.utils.url import normalize_public_http_url
+from agent_reach.utils.url import host_matches, normalize_public_http_url
 
 from .base import Channel
 
 _UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
 _MAX_RESPONSE_BYTES = 5 * 1024 * 1024
 _ANTIBOT_SCAN_BYTES = 4096
+_JINA_TARGET_STATUS_RE = re.compile(r"^Warning: Target URL returned error (\d{3})\b", re.M)
+_REDDIT_BLOCK_RE = re.compile(
+    r"(?:#{1,6}\s*)?(?:"
+    r"you['’]ve been blocked by network security\.\s+"
+    r"to continue,\s+log in to your reddit account or use your developer token\b"
+    r"|whoa there, pardner!\s+your request has been blocked due to a network policy\.)",
+    re.IGNORECASE,
+)
 
 
 def _is_antibot_page(body: bytes) -> bool:
@@ -64,4 +73,16 @@ class WebChannel(Channel):
                 "Jina Reader returned an anti-bot/interstitial page instead of the target content; "
                 "use a site-specific tool or browser instead"
             )
-        return body.decode("utf-8")
+        text = body.decode("utf-8")
+        header, separator, content = text.partition("Markdown Content:")
+        if separator:
+            status = _JINA_TARGET_STATUS_RE.search(header)
+            if status and status.group(1) in ("404", "410"):
+                raise RuntimeError(f"Target page returned HTTP {status.group(1)}")
+        else:
+            content = text
+        if host_matches(url, "reddit.com", "redd.it") and _REDDIT_BLOCK_RE.match(
+            content.lstrip()
+        ):
+            raise RuntimeError("Reddit returned a network block page instead of the requested content")
+        return text
