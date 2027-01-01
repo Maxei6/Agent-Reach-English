@@ -48,6 +48,12 @@ def ensure_no_symlink_path(path: str | Path, label: str = "path") -> Path:
     return target
 
 
+def set_private_mode(fd: int, mode: int) -> None:
+    """Set owner-only mode only when needed; fail if tightening is refused."""
+    if hasattr(os, "fchmod") and stat.S_IMODE(os.fstat(fd).st_mode) != mode:
+        os.fchmod(fd, mode)
+
+
 def make_private_dir(path: str | Path) -> Path:
     """Create a directory restricted to the current user where supported."""
     target = ensure_no_symlink_path(path, "private directory")
@@ -62,8 +68,7 @@ def make_private_dir(path: str | Path) -> Path:
         dir_fd = os.open(target, flags)
         try:
             ensure_no_symlink_path(target, "private directory")
-            if hasattr(os, "fchmod"):
-                os.fchmod(dir_fd, 0o700)
+            set_private_mode(dir_fd, 0o700)
         finally:
             os.close(dir_fd)
     return target
@@ -108,8 +113,8 @@ def atomic_write_private_text(
     )
     tmp_path = Path(tmp_name)
     try:
-        if os.name != "nt" and hasattr(os, "fchmod"):
-            os.fchmod(fd, stat.S_IRUSR | stat.S_IWUSR)
+        if os.name != "nt":
+            set_private_mode(fd, 0o600)
         handle = os.fdopen(fd, "w", encoding=encoding)
         fd = -1
         with handle:

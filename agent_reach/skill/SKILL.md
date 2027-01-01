@@ -83,8 +83,7 @@ curl -s "https://r.jina.ai/https://example.com/page"
 # Search GitHub repositories
 gh search repos "query" --sort stars --limit 10
 
-# Extract YouTube subtitles without downloading video
-yt-dlp --write-sub --write-auto-sub --skip-download -o "/tmp/%(id)s" "URL"
+# YouTube subtitles: see references/video.md for single-video and language selection.
 
 # Twitter/X
 twitter search "query" -n 10

@@ -4,6 +4,14 @@ All notable changes to the English / International Edition are documented here.
 
 ## Unreleased
 
+### 2027-01-01 — selective upstream maintenance
+
+- Keep private file writes working in sandboxes that refuse redundant chmod calls, while still failing if insecure modes cannot be tightened (#884).
+- Reject Jina target HTTP 404/410 and Reddit network-block responses rather than reporting successful reads (#1026, #965).
+- Document single-video subtitle retrieval and explicit track selection (#942, #958); audio transcription already disables playlists.
+- Remove two stray non-English punctuation marks from diagnostics.
+- Reviewed upstream through `6b0b283e`; retain the existing 1.5 CLI and international channel scope. Do not import the 1.6 runtime, cloud upsells or unrelated channel changes.
+
 ### 2026-12-01 — selective upstream maintenance
 
 - Reject falsy non-mapping YAML configurations and non-string keys before they can be mistaken for empty settings.

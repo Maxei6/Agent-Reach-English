@@ -130,7 +130,7 @@ class GitHubChannel(Channel):
             ) or _saved_github_host_configured()
         except GitHubConfigError as exc:
             return "warn", (
-                f"gh CLI runs, but authentication configuration cannot be verified safely: {exc}。"
+                f"gh CLI runs, but authentication configuration cannot be verified safely: {exc}. "
                 "Doctor does not run `gh auth status` because it may write a device ID; current auth status is unverified."
             )
 

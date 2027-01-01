@@ -6,7 +6,6 @@ directories; the private directory is created only on the first write.
 """
 
 import os
-import stat
 import tempfile
 from pathlib import Path
 from typing import Any, Optional
@@ -20,6 +19,7 @@ from agent_reach.utils.paths import (
     home_dir,
     make_private_dir,
     read_small_text_no_follow,
+    set_private_mode,
 )
 
 _MAX_CONFIG_BYTES = 1024 * 1024
@@ -59,9 +59,11 @@ def _atomic_write_yaml(target: Path, data: dict) -> None:
     )
     tmp_path = Path(tmp_name)
     try:
-        if os.name != "nt" and hasattr(os, "fchmod"):
-            os.fchmod(fd, stat.S_IRUSR | stat.S_IWUSR)
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        if os.name != "nt":
+            set_private_mode(fd, 0o600)
+        handle = os.fdopen(fd, "w", encoding="utf-8")
+        fd = -1
+        with handle:
             yaml.safe_dump(
                 data,
                 handle,
@@ -76,8 +78,6 @@ def _atomic_write_yaml(target: Path, data: dict) -> None:
         # never follows the symlink into its target.
         _reject_symlink(target, "config file")
         _replace_private_file(tmp_path, target)
-        if os.name != "nt":
-            os.chmod(target, stat.S_IRUSR | stat.S_IWUSR)
 
         # Persist the rename where directory fsync is supported.
         if os.name != "nt" and hasattr(os, "O_DIRECTORY"):
@@ -90,6 +90,11 @@ def _atomic_write_yaml(target: Path, data: dict) -> None:
             except OSError:
                 pass
     except BaseException:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
         try:
             tmp_path.unlink(missing_ok=True)
         except OSError:
